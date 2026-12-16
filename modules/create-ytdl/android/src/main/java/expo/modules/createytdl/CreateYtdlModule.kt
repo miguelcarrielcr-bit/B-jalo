@@ -77,7 +77,7 @@ class CreateYtdlModule : Module() {
           ensureInit()
           promise.resolve(YoutubeDL.getInstance().versionName(context) ?: "")
         } catch (e: Throwable) {
-          promise.reject("E_INIT", e.message ?: "No se pudo iniciar el motor", e)
+          promise.reject("E_INIT", describe(e), e)
         }
       }
     }
@@ -311,6 +311,19 @@ class CreateYtdlModule : Module() {
       "size" to size.toDouble(),
       "folder" to "$dirType/Bajalo"
     )
+  }
+
+  /** Mensaje con la cadena de causas, para diagnosticar fallos al iniciar. */
+  private fun describe(e: Throwable): String {
+    val parts = mutableListOf<String>()
+    var t: Throwable? = e
+    while (t != null && parts.size < 4) {
+      parts.add("${t.javaClass.simpleName}: ${t.message ?: ""}")
+      t = t.cause
+    }
+    val libDir = File(context.applicationInfo.nativeLibraryDir)
+    val libs = libDir.list()?.sorted()?.joinToString(",") ?: "vacío"
+    return parts.joinToString(" ← ") + " | libs(${libDir.name}): " + libs.take(300)
   }
 
   /** Deja solo las líneas útiles del error de yt-dlp. */

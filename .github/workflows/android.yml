@@ -42,6 +42,17 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: Diagnóstico del APK
+        run: |
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          LIBS=$(unzip -v "$APK" | grep -E "lib/arm64-v8a/.*(python|ffmpeg|qjs|quickjs)" | awk '{print $2, $8}' | tr '\n' ';')
+          RAW=$(unzip -l "$APK" | grep -c "res/raw\|res/.*ytdlp" || true)
+          BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          EXTRACT=$($ANDROID_HOME/build-tools/$BT/aapt2 dump xmltree --file AndroidManifest.xml "$APK" | grep -i extractNativeLibs || echo "sin atributo")
+          echo "::notice title=libs::$LIBS"
+          echo "::notice title=raw::$RAW recursos raw; $(unzip -l "$APK" | grep -i ytdlp | awk '{print $1,$4}' | tr '\n' ';')"
+          echo "::notice title=manifest::$EXTRACT"
+
       - name: Renombrar APK
         run: |
           mkdir -p out
