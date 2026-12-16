@@ -18,6 +18,9 @@ const withYtdl = (config, { abis = ['arm64-v8a', 'armeabi-v7a'] } = {}) => {
   config = withGradleProperties(config, (cfg) => {
     setProp(cfg.modResults, 'expo.useLegacyPackaging', 'true');
     setProp(cfg.modResults, 'reactNativeArchitectures', abis.join(','));
+    // R8/minify ofusca las clases de youtubedl-android (Jackson, commons-compress) y el motor no arranca
+    setProp(cfg.modResults, 'android.enableMinifyInReleaseBuilds', 'false');
+    setProp(cfg.modResults, 'android.enableShrinkResourcesInReleaseBuilds', 'false');
     return cfg;
   });
 
